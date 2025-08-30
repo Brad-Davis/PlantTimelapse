@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Model Timelapse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="container">
+        <canvas id="canvas"></canvas>
+        <div id="loading" class="loading" style="display: block;">
+            Loading Models...
+        </div>
+        <!-- <div id="controls" style="display: none;">
+            <button id="playPause">Pause</button>
+            <button id="reset">Reset</button>
+            <div id="info">
+                <span id="modelName">Model 1</span>
+                <span id="progress">0%</span>
+            </div>
+        </div> -->
+    </div>
+
+    <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
