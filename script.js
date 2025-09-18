@@ -8,8 +8,8 @@ class PlantTimelapse {
         this.models = [];
         this.currentModelIndex = 0;
         this.isPlaying = true;
-        this.transitionDuration = 2000; // 2 seconds
-        this.displayDuration = 3000; // 3 seconds
+        this.transitionDuration = 1000; // 2 seconds
+        this.displayDuration = 1000; // 3 seconds
         this.startTime = Date.now();
         this.totalDuration = 0;
         this.modelsLoaded = 0;
@@ -17,9 +17,19 @@ class PlantTimelapse {
         
         // add more models here
         this.modelPaths = [
-            {'path': 'models/1.glb', 'rotation': 0},
-            {'path': 'models/2.glb', 'rotation': 0},
-            {'path': 'models/3.glb', 'rotation': 145},
+            {'path': 'models/1.glb', 'rotation': {x: 0, y: 20, z: 0}},
+            {'path': 'models/2.glb', 'rotation': {x: 0, y: 0, z: 0}},
+            {'path': 'models/3.glb', 'rotation': {x: 0, y: 145, z: 0}},
+            {'path': 'models/4.glb', 'rotation': {x: -90, y: 0, z: 100}, 'time': "2025-07-18 9:00:00"},
+            {'path': 'models/5.glb', 'rotation': {x: -90, y: 0, z: 280}, 'time': "2025-07-18 17:00:00"},
+            {'path': 'models/6.glb', 'rotation': {x: 90, y: 0, z: 0}, scale: 1.025, 'time': "2025-07-19 9:00:00"},
+            {'path': 'models/7.glb', 'rotation': {x: 90, y: 0, z: 65}, 'scale': 1.05, 'time': "2025-07-19 17:00:00"},
+            {'path': 'models/8.glb', 'rotation': {x: 90, y: -5, z: 105}, 'scale': 1.07, 'time': "2025-07-20 9:00:00"},
+            {'path': 'models/9.glb', 'rotation': {x: 90, y: 0, z: 105}, 'scale': 1.2, 'time': "2025-07-20 17:00:00"},
+            {'path': 'models/10.glb', 'rotation': {x: 90, y: 0, z: 315}, 'scale': 1.25, 'time': "2025-07-21 9:00:00"},
+            {'path': 'models/11.glb', 'rotation': {x: 95, y: 0, z: -30}, scale: 1.3, 'time': "2025-07-21 17:00:00"},
+
+            
             // Add more model paths as needed:
             // 'models/1.glb',
             // 'models/4.glb',
@@ -157,18 +167,13 @@ class PlantTimelapse {
             opacity: 0.8
         });
 
-        const ballMaterial = new THREE.MeshPhongMaterial({ 
-            color: 0x00ff00,
-            transparent: true,
-            opacity: 1
+        this.loader.load('models/pot.glb', (gltf) => {
+            const model = gltf.scene;
+            model.name = `Pot`;
+            model.scale.set(2.3, 2.3, 2.5);
+            model.position.y = 2.6;
+            this.scene.add(model);
         });
-        const ballGeometry = new THREE.SphereGeometry(1, 16, 12);
-        const ball = new THREE.Mesh(ballGeometry, ballMaterial);
-        ball.position.y = 0;
-        ball.position.x = 0;
-        ball.position.z = 0;
-        ball.scale.set(0.1, 0.1, 0.1);
-        this.scene.add(ball);
 
         const ground = new THREE.Mesh(groundGeometry, groundMaterial);
         ground.rotation.x = -Math.PI / 2;
@@ -199,7 +204,7 @@ class PlantTimelapse {
                     });
                     
                     // Scale and position the model appropriately
-                    this.scaleAndPositionModel(model, index, path.rotation);
+                    this.scaleAndPositionModel(model, index, path.rotation, path.scale);
                     
                     // Store base position and scale for transitions
                     model.userData.basePosition = {
@@ -243,7 +248,7 @@ class PlantTimelapse {
         });
     }
 
-    scaleAndPositionModel(model, index, rotation) {
+    scaleAndPositionModel(model, index, rotation, scale) {
         // Get the bounding box to determine model size
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
@@ -251,12 +256,24 @@ class PlantTimelapse {
         
         // Scale model to fit within a reasonable size (adjust as needed)
         const maxSize = 3;
-        const scale = maxSize / Math.max(size.x, size.y, size.z);
+        const scaleSize = maxSize / Math.max(size.x, size.y, size.z);
+        scale = scaleSize * (scale || 1);
         model.scale.setScalar(scale);
-        
-        model.rotation.y = rotation * Math.PI / 180;
 
-        // Recalculate bounding box after scaling
+        // Apply rotations if provided
+        if (rotation) {
+            if (rotation.x !== undefined) {
+                model.rotation.x = rotation.x * Math.PI / 180;
+            }
+            if (rotation.y !== undefined) {
+                model.rotation.y = rotation.y * Math.PI / 180;
+            }
+            if (rotation.z !== undefined) {
+                model.rotation.z = rotation.z * Math.PI / 180;
+            }
+        }
+
+        // Recalculate bounding box after scaling and rotation
         const scaledBox = new THREE.Box3().setFromObject(model);
         const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
         const scaledSize = scaledBox.getSize(new THREE.Vector3());
@@ -268,16 +285,7 @@ class PlantTimelapse {
             -scaledCenter.z   // Center horizontally on Z axis
         );
         
-        // Apply rotation around the model's center
-        // First, move the model so its center is at the origin
-        // model.position.add(scaledCenter);
-        // // Apply the rotation
-        
-        // // Move the model back to its original position
-        // model.position.sub(scaledCenter);
-
-        
-        console.log(`Model ${index + 1} positioned:`, model.position, `Size:`, scaledSize);
+        console.log(`Model ${index + 1} positioned:`, model.position, `Size:`, scaledSize, `Rotation:`, rotation);
     }
 
     createFallbackModel(index) {
@@ -306,9 +314,9 @@ class PlantTimelapse {
         
         // Hide loading screen and show controls
         const loadingEl = document.getElementById('loading');
-        // const controlsEl = document.getElementById('controls');
+        const controlsEl = document.getElementById('controls');
         if (loadingEl) loadingEl.style.display = 'none';
-        // if (controlsEl) controlsEl.style.display = 'flex';
+        if (controlsEl) controlsEl.style.display = 'flex';
         
         // Calculate total duration
         this.totalDuration = this.models.length * (this.displayDuration + this.transitionDuration);
@@ -321,17 +329,17 @@ class PlantTimelapse {
     }
 
     setupEventListeners() {
-        // const playPauseBtn = document.getElementById('playPause');
-        // const resetBtn = document.getElementById('reset');
+        const playPauseBtn = document.getElementById('playPause');
+        const resetBtn = document.getElementById('reset');
 
-        // playPauseBtn.addEventListener('click', () => {
-        //     this.isPlaying = !this.isPlaying;
-        //     playPauseBtn.textContent = this.isPlaying ? 'Pause' : 'Play';
-        // });
+        playPauseBtn.addEventListener('click', () => {
+            this.isPlaying = !this.isPlaying;
+            playPauseBtn.textContent = this.isPlaying ? 'Pause' : 'Play';
+        });
 
-        // resetBtn.addEventListener('click', () => {
-        //     this.reset();
-        // });
+        resetBtn.addEventListener('click', () => {
+            this.reset();
+        });
     }
 
     updateUI() {
@@ -339,7 +347,18 @@ class PlantTimelapse {
         const progressEl = document.getElementById('progress');
         
         if (modelNameEl && this.models && this.models[this.currentModelIndex]) {
-            modelNameEl.textContent = this.models[this.currentModelIndex].name || `Model ${this.currentModelIndex + 1}`;
+            const currentModelPath = this.modelPaths[this.currentModelIndex];
+            let displayName = this.models[this.currentModelIndex].name || `Model ${this.currentModelIndex + 1}`;
+            
+            // If the model has a timestamp, include it in the display
+            if (currentModelPath && currentModelPath.time) {
+                const date = new Date(currentModelPath.time);
+                const formattedDate = date.toLocaleDateString();
+                const formattedTime = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                displayName = `${displayName} - ${formattedDate} ${formattedTime}`;
+            }
+            
+            modelNameEl.textContent = displayName;
         }
         
         if (progressEl && this.totalDuration > 0) {
