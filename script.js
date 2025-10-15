@@ -8,27 +8,63 @@ class PlantTimelapse {
         this.models = [];
         this.currentModelIndex = 0;
         this.isPlaying = true;
-        this.transitionDuration = 1000; // 2 seconds
-        this.displayDuration = 1000; // 3 seconds
+        this.transitionDuration = 200; // 2 seconds
+        this.displayDuration = 200; // 3 seconds
         this.startTime = Date.now();
         this.totalDuration = 0;
         this.modelsLoaded = 0;
         this.totalModelsToLoad = 0;
         
+        // Slider control properties
+        this.currentModelBasePosition = { x: 0, y: 0, z: 0 };
+        this.currentModelBaseRotation = { x: 0, y: 0, z: 0 };
+        this.isSliderControlled = false;
+        
         // add more models here
         this.modelPaths = [
-            {'path': 'models/1.glb', 'rotation': {x: 0, y: 20, z: 0}},
-            {'path': 'models/2.glb', 'rotation': {x: 0, y: 0, z: 0}},
-            {'path': 'models/3.glb', 'rotation': {x: 0, y: 145, z: 0}},
+            // {'path': 'models/-1.glb', 'rotation': {x: 0, y: 0, z: 0}, 'time': "2025-07-14 9:00:00"},
+            // {'path': 'models/0.glb', 'rotation': {x: 0, y: 0, z: 0}, 'time': "2025-07-16 9:00:00"},
+            {'path': 'models/1.glb', 'rotation': {x: 0, y: 0, z: 0}, 'time': "2025-07-16 17:00:00"},
+            {'path': 'models/2.glb', 'rotation': {x: 0, y: 0, z: 0}, 'time': "2025-07-17 9:00:00"},
+            {'path': 'models/3.glb', 'rotation': {x: 0, y: 140, z: 0}, 'time': "2025-07-17 17:00:00"},
             {'path': 'models/4.glb', 'rotation': {x: -90, y: 0, z: 100}, 'time': "2025-07-18 9:00:00"},
             {'path': 'models/5.glb', 'rotation': {x: -90, y: 0, z: 280}, 'time': "2025-07-18 17:00:00"},
             {'path': 'models/6.glb', 'rotation': {x: 90, y: 0, z: 0}, scale: 1.025, 'time': "2025-07-19 9:00:00"},
             {'path': 'models/7.glb', 'rotation': {x: 90, y: 0, z: 65}, 'scale': 1.05, 'time': "2025-07-19 17:00:00"},
-            {'path': 'models/8.glb', 'rotation': {x: 90, y: -5, z: 105}, 'scale': 1.07, 'time': "2025-07-20 9:00:00"},
-            {'path': 'models/9.glb', 'rotation': {x: 90, y: 0, z: 105}, 'scale': 1.2, 'time': "2025-07-20 17:00:00"},
-            {'path': 'models/10.glb', 'rotation': {x: 90, y: 0, z: 315}, 'scale': 1.25, 'time': "2025-07-21 9:00:00"},
-            {'path': 'models/11.glb', 'rotation': {x: 95, y: 0, z: -30}, scale: 1.3, 'time': "2025-07-21 17:00:00"},
-
+            {'path': 'models/8.glb', 'rotation': {x: 93, y: -5, z: 125}, 'position': {x: -0.1, y: 0, z: -0.1}, 'scale': 1.07, 'time': "2025-07-20 9:00:00"},
+            {'path': 'models/9.glb', 'rotation': {x: 90, y: -2, z: 115},  'position': {x: -0.1, y: 0.3, z: 0}, 'scale': 1.15, 'time': "2025-07-20 17:00:00"},
+            {'path': 'models/10.glb', 'rotation': {x: 91, y: -3, z: 315}, 'position': {x: -0.1, y: 0.3, z: -0.2}, 'scale': 1.2, 'time': "2025-07-21 9:00:00"},
+            {'path': 'models/11.glb', 'rotation': {x: 95, y: 0, z: -30}, 'position': {x: 0.1, y: 0.2, z: -0.2}, 'scale': 1.25, 'time': "2025-07-21 17:00:00"},
+            {'path': 'models/12.glb', 'rotation': {x: 0, y: 120, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.35, 'time': "2025-07-22 9:00:00"},
+            {'path': 'models/13.glb', 'rotation': {x: 0, y: -22, z: 5},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.37, 'time': "2025-07-22 17:00:00"},
+            {'path': 'models/14.glb', 'rotation': {x: -5, y: 65, z: 5},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.4, 'time': "2025-07-23 9:00:00"},
+            {'path': 'models/15.glb', 'rotation': {x: 10, y: 130, z: -10},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.43, 'time': "2025-07-23 17:00:00"},
+            {'path': 'models/16.glb', 'rotation': {x: 10, y: -20, z: 7},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.45, 'time': "2025-07-24 9:00:00"},
+            {'path': 'models/17.glb', 'rotation': {x: 0, y: 140, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.5, 'time': "2025-07-24 17:00:00"},
+            {'path': 'models/18.glb', 'rotation': {x: 0, y: -75, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.52, 'time': "2025-07-25 9:00:00"},
+            {'path': 'models/19.glb', 'rotation': {x: 0, y: -95, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.55, 'time': "2025-07-25 17:00:00"},
+            {'path': 'models/20.glb', 'rotation': {x: 0, y: 10, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.57, 'time': "2025-07-26 9:00:00"},
+            {'path': 'models/21.glb', 'rotation': {x: 3, y: 60, z: 0}, 'position': {x: -0.2, y: 0.2, z: -0.1}, scale: 1.6, 'time': "2025-07-26 17:00:00"},
+            {'path': 'models/22.glb', 'rotation': {x: 5, y: 145, z: -5}, 'position': {x: -0.4, y: 0.2, z: -0.1}, scale: 1.6, 'time': "2025-07-27 9:00:00"},
+            {'path': 'models/23.glb', 'rotation': {x: 0, y: -130, z: 0},'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.62, 'time': "2025-07-27 17:00:00"},
+            {'path': 'models/24.glb', 'rotation': {x: 0, y: -155, z: 0}, 'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.64, 'time': "2025-07-28 9:00:00"}, //MISSING!?
+            {'path': 'models/25.glb', 'rotation': {x: 0, y: -50, z: 0}, 'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.64, 'time': "2025-07-28 17:00:00"},
+            {'path': 'models/26.glb', 'rotation': {x: 0, y: -40, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.6, 'time': "2025-07-29 9:00:00"},
+            {'path': 'models/27.glb', 'rotation': {x: 0, y: 160, z: 0},  'position': {x: -0.3, y: 0.2, z: -0.1}, scale: 1.6, 'time': "2025-07-29 17:00:00"},
+            {'path': 'models/28.glb', 'rotation': {x: 0, y: -140, z: 0},  'position': {x: -0.1, y: 0.2, z: -0.3}, scale: 1.6, 'time': "2025-07-30 9:00:00"},
+            {'path': 'models/29.glb', 'rotation': {x: 0, y: -30, z: 0},  'position': {x: -0.2, y: 0.2, z: -0.2}, scale: 1.6, 'time': "2025-07-30 17:00:00"},
+            {'path': 'models/30.glb', 'rotation': {x: 0, y: -115, z: 0},  'position': {x: -0.2, y: 0.2, z: -0.1}, scale: 1.6, 'time': "2025-07-30 18:30:00"},
+            {'path': 'models/31.glb', 'rotation': {x: -30, y: -300, z: 35},  'position': {x: -0.1, y: -0.2, z: -0.1}, scale: 1.45, 'time': "2025-07-30 19:00:00"},
+            {'path': 'models/32.glb', 'rotation': {x: 0, y: -30, z: 0},  'position': {x: 0, y: 0.1, z: -0.1}, scale: 1.6, 'time': "2025-07-31 8:00:00"},
+            {'path': 'models/33.glb', 'rotation': {x: 0, y: -95, z: 0},  'position': {x: -0.2, y: 0.2, z: 0.1}, scale: 1.6, 'time': "2025-07-31 17:00:00"},
+            {'path': 'models/34.glb', 'rotation': {x: 0, y: -20, z: 0},  'position': {x: -0.3, y: 0.2, z: -0.1}, scale: 1.6, 'time': "2025-08-01 9:30:00"},
+            {'path': 'models/35.glb', 'rotation': {x: 0, y: -90, z: 0},  'position': {x: -0.1, y: 0.2, z: 0.1}, scale: 1.6, 'time': "2025-08-01 17:00:00"},
+            {'path': 'models/36.glb', 'rotation': {x: 0, y: -55, z: 0},  'position': {x: 0.2, y: 0.4, z: 0.2}, scale: 1.1, 'time': "2025-08-02 9:00:00"},
+            {'path': 'models/37.glb', 'rotation': {x: 0, y: -90, z: 0},  'position': {x: -0.2, y: 0.4, z: -0.1}, scale: 1.1, 'time': "2025-08-02 17:00:00"},
+            {'path': 'models/38.glb', 'rotation': {x: 0, y: -80, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.1, 'time': "2025-08-03 9:00:00"},
+            {'path': 'models/39.glb', 'rotation': {x: 0, y: -80, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.1, 'time': "2025-08-03 17:00:00"},
+            {'path': 'models/40.glb', 'rotation': {x: 0, y: -80, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.1, 'time': "2025-08-04 9:00:00"},
+            {'path': 'models/41.glb', 'rotation': {x: 0, y: -80, z: 0},  'position': {x: 0, y: 0.2, z: -0.1}, scale: 1.1, 'time': "2025-08-04 17:00:00"},
             
             // Add more model paths as needed:
             // 'models/1.glb',
@@ -39,6 +75,7 @@ class PlantTimelapse {
         this.init();
         this.loadModels();
         this.setupEventListeners();
+        this.scene.rotation.y = Math.PI / 2;
         this.animate();
     }
 
@@ -170,7 +207,8 @@ class PlantTimelapse {
         this.loader.load('models/pot.glb', (gltf) => {
             const model = gltf.scene;
             model.name = `Pot`;
-            model.scale.set(2.3, 2.3, 2.5);
+            model.scale.set(2, 2, 2.3);
+            model.rotation.y = 0.2;
             model.position.y = 2.6;
             this.scene.add(model);
         });
@@ -204,7 +242,7 @@ class PlantTimelapse {
                     });
                     
                     // Scale and position the model appropriately
-                    this.scaleAndPositionModel(model, index, path.rotation, path.scale);
+                    this.scaleAndPositionModel(model, index, path.rotation, path.scale, path.position);
                     
                     // Store base position and scale for transitions
                     model.userData.basePosition = {
@@ -239,17 +277,12 @@ class PlantTimelapse {
                     const percent = (progress.loaded / progress.total) * 100;
                     console.log(`Loading ${path}: ${percent.toFixed(2)}%`);
                 },
-                (error) => {
-                    console.error(`Error loading model ${path}:`, error);
-                    // Create a fallback simple geometry
-                    this.createFallbackModel(index);
-                }
             );
         });
     }
 
-    scaleAndPositionModel(model, index, rotation, scale) {
-        // Get the bounding box to determine model size
+    scaleAndPositionModel(model, index, rotation, scale, position = {x: 0, y: 0, z: 0} ) {
+        // Get the initial bounding box to determine model size
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
@@ -260,7 +293,12 @@ class PlantTimelapse {
         scale = scaleSize * (scale || 1);
         model.scale.setScalar(scale);
 
-        // Apply rotations if provided
+        // Smart auto-alignment for similar plant models (models 1-41)
+        // Check if this is a plant model by looking at the path name
+    
+        this.autoAlignPlantModel(model, index);
+       
+            // Apply manual rotations for special models (like pot, etc.)
         if (rotation) {
             if (rotation.x !== undefined) {
                 model.rotation.x = rotation.x * Math.PI / 180;
@@ -272,8 +310,8 @@ class PlantTimelapse {
                 model.rotation.z = rotation.z * Math.PI / 180;
             }
         }
-
-        // Recalculate bounding box after scaling and rotation
+        
+        // Recalculate bounding box after scaling and any rotations
         const scaledBox = new THREE.Box3().setFromObject(model);
         const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
         const scaledSize = scaledBox.getSize(new THREE.Vector3());
@@ -284,30 +322,64 @@ class PlantTimelapse {
             -scaledBox.min.y, // Place bottom of model on ground (y=0)
             -scaledCenter.z   // Center horizontally on Z axis
         );
+
+        if (position) {
+            if (position.x !== undefined) {
+                model.position.x += position.x;
+            }
+            if (position.y !== undefined) {
+                model.position.y += position.y;
+            }
+            if (position.z !== undefined) {
+                model.position.z += position.z;
+            }
+        }
         
-        console.log(`Model ${index + 1} positioned:`, model.position, `Size:`, scaledSize, `Rotation:`, rotation);
+        // console.log(`Model ${index + 1} positioned:`, model.position, `Size:`, scaledSize, `Auto-aligned:`, isPlantModel);
     }
 
-    createFallbackModel(index) {
-        // Create a simple fallback geometry if model loading fails
-        const geometry = new THREE.SphereGeometry(1, 16, 12);
-        const material = new THREE.MeshPhongMaterial({ 
-            color: 0x00ff00,
-            transparent: true,
-            opacity: 1
-        });
-        const fallback = new THREE.Mesh(geometry, material);
-        fallback.name = `Fallback Model ${index + 1}`;
-        fallback.castShadow = true;
-        fallback.position.y = 1;
+    autoAlignPlantModel(model, index) {
+        // Smart alignment logic for plant models
+        // This assumes plant models are generally oriented similarly but may need minor adjustments
         
-        this.models[index] = fallback;
-        this.modelsLoaded++;
+        // Get the model's current bounding box
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
         
-        if (this.modelsLoaded === this.totalModelsToLoad) {
-            this.onAllModelsLoaded();
+        // Determine the model's natural orientation by analyzing its dimensions
+        // Plants are typically taller than they are wide
+        const isVerticallyOriented = size.y > Math.max(size.x, size.z);
+        const isHorizontallyOriented = size.x > size.y || size.z > size.y;
+        
+        // Reset rotations first
+        model.rotation.set(0, 0, 0);
+        
+        // If the model appears to be lying down (width/depth > height), rotate it upright
+        if (isHorizontallyOriented) {
+            // Try rotating around X-axis to make it stand up
+            if (size.x > size.y && size.x > size.z) {
+                // Model is lying along X-axis, rotate around Z
+                model.rotation.z = Math.PI / 2;
+            } else if (size.z > size.y && size.z > size.x) {
+                // Model is lying along Z-axis, rotate around X
+                model.rotation.x = Math.PI / 2;
+            }
         }
+        
+        // Fine-tune orientation based on model index patterns
+        // This can help with models that have slight variations
+        if (index >= 3 && index <= 5) {
+            // Models 4-6 might need special handling based on your original rotations
+            model.rotation.y = 0; // Keep Y rotation neutral for consistency
+        }
+        
+        // Add a small random Y rotation for natural variation (optional)
+        // Uncomment the next line if you want slight natural variation
+        // model.rotation.y = (Math.random() - 0.5) * 0.2; // ±0.1 radians (~6 degrees)
+        
+        // console.log(`Auto-aligned model ${index + 1}: dimensions=${size.x.toFixed(2)}x${size.y.toFixed(2)}x${size.z.toFixed(2)}, vertical=${isVerticallyOriented}`);
     }
+
 
     onAllModelsLoaded() {
         console.log('All models loaded successfully!');
@@ -324,12 +396,20 @@ class PlantTimelapse {
         // Add first model to scene
         if (this.models.length > 0) {
             this.scene.add(this.models[0]);
+            
+            // Initialize base values and reset sliders for first model
+            this.resetSlidersToZero();
+            this.updateCurrentModelBaseValues();
+            this.isSliderControlled = false;
+            
             this.updateUI();
         }
     }
 
     setupEventListeners() {
         const playPauseBtn = document.getElementById('playPause');
+        const stepBackBtn = document.getElementById('stepBack');
+        const stepForwardBtn = document.getElementById('stepForward');
         const resetBtn = document.getElementById('reset');
 
         playPauseBtn.addEventListener('click', () => {
@@ -337,8 +417,87 @@ class PlantTimelapse {
             playPauseBtn.textContent = this.isPlaying ? 'Pause' : 'Play';
         });
 
+        stepBackBtn.addEventListener('click', () => {
+            this.stepBack();
+        });
+
+        stepForwardBtn.addEventListener('click', () => {
+            this.stepForward();
+        });
+
         resetBtn.addEventListener('click', () => {
             this.reset();
+        });
+
+        // Slider event listeners
+        this.setupSliderControls();
+    }
+
+    setupSliderControls() {
+        // Position sliders
+        const posXSlider = document.getElementById('posX');
+        const posYSlider = document.getElementById('posY');
+        const posZSlider = document.getElementById('posZ');
+        
+        // Rotation sliders
+        const rotXSlider = document.getElementById('rotX');
+        const rotYSlider = document.getElementById('rotY');
+        const rotZSlider = document.getElementById('rotZ');
+        
+        // Reset button
+        const resetModelBtn = document.getElementById('resetModel');
+
+        // Check if all controls are found
+        if (!posXSlider || !posYSlider || !posZSlider || 
+            !rotXSlider || !rotYSlider || !rotZSlider || 
+            !resetModelBtn) {
+            console.error('Some slider controls not found in DOM');
+            return;
+        }
+
+        console.log('Slider controls initialized successfully');
+
+        // Position slider handlers
+        posXSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            document.getElementById('posXValue').textContent = value.toFixed(1);
+            this.updateModelPosition('x', value);
+        });
+
+        posYSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            document.getElementById('posYValue').textContent = value.toFixed(1);
+            this.updateModelPosition('y', value);
+        });
+
+        posZSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            document.getElementById('posZValue').textContent = value.toFixed(1);
+            this.updateModelPosition('z', value);
+        });
+
+        // Rotation slider handlers
+        rotXSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            document.getElementById('rotXValue').textContent = value;
+            this.updateModelRotation('x', value);
+        });
+
+        rotYSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            document.getElementById('rotYValue').textContent = value;
+            this.updateModelRotation('y', value);
+        });
+
+        rotZSlider.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            document.getElementById('rotZValue').textContent = value;
+            this.updateModelRotation('z', value);
+        });
+
+        // Reset model button
+        resetModelBtn.addEventListener('click', () => {
+            this.resetModelToDefaults();
         });
     }
 
@@ -366,6 +525,142 @@ class PlantTimelapse {
             const progress = Math.min((elapsed / this.totalDuration) * 100, 100);
             progressEl.textContent = `${Math.round(progress)}%`;
         }
+    }
+
+    updateModelPosition(axis, value) {
+        console.log('updateModelPosition', axis, value);
+        if (!this.models || !this.models[this.currentModelIndex]) {
+            console.warn('No current model available for position update');
+            return;
+        }
+        
+        const currentModel = this.models[this.currentModelIndex];
+        console.log('currentModel', currentModel);
+        
+        if (!this.currentModelBasePosition) {
+            console.warn('No base position available, updating base values first');
+            this.updateCurrentModelBaseValues();
+        }
+        
+        const basePosition = this.currentModelBasePosition;
+        console.log('basePosition', basePosition);
+        
+        // Update the current model's position
+        if (axis === 'x') {
+            currentModel.position.x = basePosition.x + value;
+        } else if (axis === 'y') {
+            currentModel.position.y = basePosition.y + value;
+        } else if (axis === 'z') {
+            currentModel.position.z = basePosition.z + value;
+        }
+        
+        console.log('Updated position:', currentModel.position);
+        this.isSliderControlled = true;
+    }
+
+    updateModelRotation(axis, value) {
+        console.log('updateModelRotation', axis, value);
+        if (!this.models || !this.models[this.currentModelIndex]) {
+            console.warn('No current model available for rotation update');
+            return;
+        }
+        
+        const currentModel = this.models[this.currentModelIndex];
+        
+        if (!this.currentModelBaseRotation) {
+            console.warn('No base rotation available, updating base values first');
+            this.updateCurrentModelBaseValues();
+        }
+        
+        const baseRotation = this.currentModelBaseRotation;
+        console.log('baseRotation', baseRotation);
+        
+        // Convert degrees to radians and update rotation
+        const radians = value * Math.PI / 180;
+        
+        if (axis === 'x') {
+            currentModel.rotation.x = baseRotation.x + radians;
+        } else if (axis === 'y') {
+            currentModel.rotation.y = baseRotation.y + radians;
+        } else if (axis === 'z') {
+            currentModel.rotation.z = baseRotation.z + radians;
+        }
+        
+        console.log('Updated rotation:', currentModel.rotation);
+        this.isSliderControlled = true;
+    }
+
+    resetModelToDefaults() {
+        if (!this.models || !this.models[this.currentModelIndex]) return;
+        
+        const currentModel = this.models[this.currentModelIndex];
+        
+        // Reset to base position and rotation
+        this.resetModelToBasePosition(currentModel);
+        this.resetModelToBaseScale(currentModel);
+        
+        // Reset sliders to zero
+        this.resetSlidersToZero();
+        
+        // Update base values
+        this.updateCurrentModelBaseValues();
+        
+        this.isSliderControlled = false;
+    }
+
+    resetSlidersToZero() {
+        // Reset position sliders
+        document.getElementById('posX').value = 0;
+        document.getElementById('posY').value = 0;
+        document.getElementById('posZ').value = 0;
+        document.getElementById('posXValue').textContent = '0';
+        document.getElementById('posYValue').textContent = '0';
+        document.getElementById('posZValue').textContent = '0';
+        
+        // Reset rotation sliders
+        document.getElementById('rotX').value = 0;
+        document.getElementById('rotY').value = 0;
+        document.getElementById('rotZ').value = 0;
+        document.getElementById('rotXValue').textContent = '0';
+        document.getElementById('rotYValue').textContent = '0';
+        document.getElementById('rotZValue').textContent = '0';
+    }
+
+    updateCurrentModelBaseValues() {
+        if (!this.models || !this.models[this.currentModelIndex]) return;
+        
+        const currentModel = this.models[this.currentModelIndex];
+        
+        // Update base position from the model's current position
+        // This captures the model's actual position after all positioning logic
+        this.currentModelBasePosition = {
+            x: currentModel.position.x,
+            y: currentModel.position.y,
+            z: currentModel.position.z
+        };
+        
+        // Update base rotation from the model's current rotation
+        this.currentModelBaseRotation = {
+            x: currentModel.rotation.x,
+            y: currentModel.rotation.y,
+            z: currentModel.rotation.z
+        };
+        
+        console.log('Updated base values for model', this.currentModelIndex, ':', {
+            position: this.currentModelBasePosition,
+            rotation: this.currentModelBaseRotation
+        });
+    }
+
+    // Method to force refresh base values - useful for debugging
+    refreshModelBaseValues() {
+        if (!this.models || !this.models[this.currentModelIndex]) {
+            console.warn('Cannot refresh base values - no current model');
+            return;
+        }
+        
+        console.log('Refreshing base values for current model...');
+        this.updateCurrentModelBaseValues();
     }
 
     setModelOpacity(model, opacity) {
@@ -433,34 +728,33 @@ class PlantTimelapse {
             const minScale = 0.1;
             const currentScale = minScale + (1 - minScale) * scaleProgress;
             
-            this.scaleFromGroundPoint(toModel, currentScale);
             this.setModelOpacity(toModel, 1); // Always fully visible, no fading
         }
     }
 
-    scaleFromGroundPoint(model, scaleValue) {
-        if (!model || !model.userData.baseScale || !model.userData.basePosition || !model.userData.groundLevel) return;
+    // scaleFromGroundPoint(model, scaleValue) {
+    //     if (!model || !model.userData.baseScale || !model.userData.basePosition || !model.userData.groundLevel) return;
         
-        // Apply the scale
-        model.scale.set(
-            model.userData.baseScale.x * scaleValue,
-            model.userData.baseScale.y * scaleValue,
-            model.userData.baseScale.z * scaleValue
-        );
+    //     // Apply the scale
+    //     model.scale.set(
+    //         model.userData.baseScale.x * scaleValue,
+    //         model.userData.baseScale.y * scaleValue,
+    //         model.userData.baseScale.z * scaleValue
+    //     );
         
-        // Calculate position adjustment to keep the bottom at ground level
-        // When scaling from center, we need to move the model down to keep the bottom fixed
-        const originalGroundLevel = model.userData.groundLevel;
-        const scaledHeight = model.userData.modelHeight * scaleValue;
-        const heightDifference = (model.userData.modelHeight - scaledHeight) * 0.5;
+    //     // Calculate position adjustment to keep the bottom at ground level
+    //     // When scaling from center, we need to move the model down to keep the bottom fixed
+    //     const originalGroundLevel = model.userData.groundLevel;
+    //     const scaledHeight = model.userData.modelHeight * scaleValue;
+    //     const heightDifference = (model.userData.modelHeight - scaledHeight) * 0.5;
         
-        // Adjust position so the bottom stays at the original ground level
-        model.position.set(
-            model.userData.basePosition.x,
-            model.userData.basePosition.y - heightDifference,
-            model.userData.basePosition.z
-        );
-    }
+    //     // Adjust position so the bottom stays at the original ground level
+    //     model.position.set(
+    //         model.userData.basePosition.x,
+    //         model.userData.basePosition.y - heightDifference,
+    //         model.userData.basePosition.z
+    //     );
+    // }
 
     easeInOutCubic(t) {
         // Smooth easing function for more natural scaling
@@ -564,7 +858,14 @@ class PlantTimelapse {
             if (newModelIndex !== this.currentModelIndex) {
                 // Remove old model
                 if (this.models[this.currentModelIndex]) {
-                    this.scene.remove(this.models[this.currentModelIndex]);
+                    for (let i = 0; i < this.models.length; i++) {
+                        if (this.models[i]) {
+                            console.log('Removing model', this.models[i]);
+                            this.scene.remove(this.models[i]);
+                        }
+                    }
+                    console.log('Removing old model', this.models[this.currentModelIndex]);
+                    // this.scene.remove(this.models[this.currentModelIndex]);
                 }
                 
                 // Add new model
@@ -578,6 +879,13 @@ class PlantTimelapse {
                     this.resetModelToBasePosition(this.models[this.currentModelIndex]);
                     this.resetModelToBaseScale(this.models[this.currentModelIndex]);
                     this.setModelOpacity(this.models[this.currentModelIndex], 1);
+                    
+                    // Reset sliders first
+                    this.resetSlidersToZero();
+                    
+                    // Then capture the base values AFTER the model has been reset to its intended position
+                    this.updateCurrentModelBaseValues();
+                    this.isSliderControlled = false;
                 }
             }
         } else {
@@ -628,9 +936,110 @@ class PlantTimelapse {
             this.resetModelToBasePosition(this.models[0]);
             this.resetModelToBaseScale(this.models[0]);
             this.setModelOpacity(this.models[0], 1);
+            
+            // Reset sliders and update base values for first model
+            this.resetSlidersToZero();
+            this.updateCurrentModelBaseValues();
+            this.isSliderControlled = false;
         }
         
         this.updateUI();
+    }
+
+    stepBack() {
+        if (!this.models || this.models.length === 0) return;
+        
+        // Pause the animation when stepping back
+        this.isPlaying = false;
+        const playPauseBtn = document.getElementById('playPause');
+        if (playPauseBtn) {
+            playPauseBtn.textContent = 'Play';
+        }
+        
+        // Calculate previous model index
+        let previousModelIndex = this.currentModelIndex - 1;
+        
+        // If we're at the first model, wrap around to the last model
+        if (previousModelIndex < 0) {
+            previousModelIndex = this.models.length - 1;
+        }
+        
+        // Remove current model from scene
+        if (this.models[this.currentModelIndex]) {
+            this.scene.remove(this.models[this.currentModelIndex]);
+        }
+        
+        // Update current model index
+        this.currentModelIndex = previousModelIndex;
+        
+        // Add previous model to scene
+        if (this.models[this.currentModelIndex]) {
+            this.scene.add(this.models[this.currentModelIndex]);
+            this.resetModelToBasePosition(this.models[this.currentModelIndex]);
+            this.resetModelToBaseScale(this.models[this.currentModelIndex]);
+            this.setModelOpacity(this.models[this.currentModelIndex], 1);
+            
+            // Reset sliders and update base values for the new current model
+            this.resetSlidersToZero();
+            this.updateCurrentModelBaseValues();
+            this.isSliderControlled = false;
+        }
+        
+        // Reset the timer to prevent automatic progression
+        this.startTime = Date.now();
+        
+        this.updateUI();
+        this.update();
+        
+        console.log(`Stepped back to model ${this.currentModelIndex + 1}`);
+    }
+
+    stepForward() {
+        if (!this.models || this.models.length === 0) return;
+        
+        // Pause the animation when stepping back
+        this.isPlaying = false;
+        const playPauseBtn = document.getElementById('playPause');
+        if (playPauseBtn) {
+            playPauseBtn.textContent = 'Play';
+        }
+        
+        // Calculate previous model index
+        let previousModelIndex = this.currentModelIndex + 1;
+        
+        // If we're at the last model, wrap around to the first model
+        if (previousModelIndex >= this.models.length) {
+            previousModelIndex = 0;
+        }
+        
+        // Remove current model from scene
+        if (this.models[this.currentModelIndex]) {
+            this.scene.remove(this.models[this.currentModelIndex]);
+        }
+        
+        // Update current model index
+        this.currentModelIndex = previousModelIndex;
+        
+        // Add previous model to scene
+        if (this.models[this.currentModelIndex]) {
+            this.scene.add(this.models[this.currentModelIndex]);
+            this.resetModelToBasePosition(this.models[this.currentModelIndex]);
+            this.resetModelToBaseScale(this.models[this.currentModelIndex]);
+            this.setModelOpacity(this.models[this.currentModelIndex], 1);
+            
+            // Reset sliders and update base values for the new current model
+            this.resetSlidersToZero();
+            this.updateCurrentModelBaseValues();
+            this.isSliderControlled = false;
+        }
+        
+        // Reset the timer to prevent automatic progression
+        this.startTime = Date.now();
+        
+        this.update();
+        this.updateUI();
+        
+        console.log(`Stepped back to model ${this.currentModelIndex + 1}`);
     }
 
     onWindowResize() {
